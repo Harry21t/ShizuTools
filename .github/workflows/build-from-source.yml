@@ -1,0 +1,45 @@
+name: Build APK from source
+
+# Builds ShizuTools from the source code in this repository on GitHub's servers.
+# Nothing prebuilt is used: the committed app/release/app-release.apk is ignored.
+# Run it from the Actions tab > "Build APK from source" > "Run workflow".
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the source
+        uses: actions/checkout@v4
+
+      - name: Delete the author's prebuilt APK so it can't be picked up by mistake
+        run: rm -rf app/release
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      # Also checks that the gradle-wrapper.jar in the repo is a genuine Gradle file.
+      - name: Set up Gradle (validates the wrapper)
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Build debug APK
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+
+      - name: Print SHA-256 of the APK
+        run: sha256sum app/build/outputs/apk/debug/*.apk
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: ShizuTools-built-from-source
+          path: app/build/outputs/apk/debug/*.apk
