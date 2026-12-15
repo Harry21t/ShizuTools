@@ -46,6 +46,11 @@ jobs:
       - name: Print SHA-256 of the APK
         run: sha256sum app/build/outputs/apk/debug/*.apk
 
+      - name: List the app's permissions
+        run: |
+          AAPT2=$(ls "$ANDROID_HOME"/build-tools/*/aapt2 | sort -V | tail -1)
+          "$AAPT2" dump permissions app/build/outputs/apk/debug/*.apk
+
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
