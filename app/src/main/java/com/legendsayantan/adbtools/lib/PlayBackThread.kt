@@ -44,6 +44,8 @@ class PlayBackThread(
     lateinit var mCapture: AudioRecord
     var mPlayers = (hashMapOf<Int, AudioPlayer>())
     override fun start() {
+        // Remember the mute first, so it can be undone even if SoundMaster dies unexpectedly.
+        MutedAppsStore.add(context, pkg)
         ShizukuRunner.command(
             "appops set $pkg PLAY_AUDIO deny",
             object : ShizukuRunner.CommandResultListener {
@@ -144,10 +146,28 @@ class PlayBackThread(
         startVolume: Float, bal: Float? = null,
         bands: Array<Float> = arrayOf()
     ) {
+        // Media from other apps, including the apps SoundMaster mutes, plays on Android's
+        // "deep buffer" output, which follows Bluetooth while it's connected. A track that
+        // shares that output gets pulled to Bluetooth too, so a track meant for the phone's
+        // own speaker goes on the separate low-latency output instead.
+        val separateOutput = device != null &&
+                (device.type == AudioDeviceInfo.TYPE_BUILTIN_SPEAKER ||
+                        device.type == AudioDeviceInfo.TYPE_BUILTIN_SPEAKER_SAFE) &&
+                constants.getSoundMasterSpeakerSeparateOutput()
+        val attributes = AudioAttributes.Builder()
+            .setUsage(AudioAttributes.USAGE_MEDIA)
+            .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
+        if (separateOutput) attributes.setFlags(AudioAttributes.FLAG_LOW_LATENCY)
+        val format = AudioFormat.Builder()
+            .setEncoding(ENCODING)
+            .setSampleRate(SAMPLE_RATE)
+            .setChannelMask(CHANNEL)
+            .build()
         val plyr = AudioPlayer(
-            AudioManager.STREAM_MUSIC,
-            SAMPLE_RATE, CHANNEL,
-            ENCODING, BUF_SIZE,
+            attributes.build(),
+            format,
+            // a bigger buffer keeps the low-latency path from stuttering
+            if (separateOutput) BUF_SIZE * 4 else BUF_SIZE,
             AudioTrack.MODE_STREAM
         )
         plyr.setCurrentVolume(startVolume)
@@ -190,6 +210,10 @@ class PlayBackThread(
         ShizukuRunner.command(
             "appops set $pkg PLAY_AUDIO allow",
             object : ShizukuRunner.CommandResultListener {
+                override fun onCommandResult(output: String, done: Boolean) {
+                    if (done) MutedAppsStore.remove(context, pkg)
+                }
+
                 override fun onCommandError(error: String) {
                     Handler(context.mainLooper).post {
                         Toast.makeText(context, "Error: $error", Toast.LENGTH_SHORT).show()

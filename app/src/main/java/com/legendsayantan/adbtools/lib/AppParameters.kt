@@ -33,12 +33,18 @@ class AppParameters(val debugPrefs:SharedPreferences) {
         return debugPrefs.getInt("soundmaster_buffer_size", AudioRecord.getMinBufferSize(getSoundMasterSampleRate(), getSoundMasterChannel(), getSoundMasterEncoding())).coerceAtLeast(512)
     }
 
+    /** 1 (default) = play phone-speaker sliders on the low-latency output, 0 = old behaviour */
+    fun getSoundMasterSpeakerSeparateOutput(): Boolean {
+        return getValue("soundmaster_speaker_separate_output") != 0
+    }
+
     companion object{
         val defaultSettings = mapOf(
             "soundmaster_control_scope" to 5,
             "soundmaster_sample_rate" to 48000,
             "soundmaster_channel" to (AudioFormat.CHANNEL_IN_STEREO or AudioFormat.CHANNEL_OUT_STEREO),
-            "soundmaster_encoding" to AudioFormat.ENCODING_PCM_16BIT
+            "soundmaster_encoding" to AudioFormat.ENCODING_PCM_16BIT,
+            "soundmaster_speaker_separate_output" to 1
         )
     }
 }

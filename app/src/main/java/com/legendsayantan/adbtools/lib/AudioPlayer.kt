@@ -1,5 +1,8 @@
 package com.legendsayantan.adbtools.lib
 
+import android.media.AudioAttributes
+import android.media.AudioFormat
+import android.media.AudioManager
 import android.media.AudioTrack
 import android.media.audiofx.AcousticEchoCanceler
 import android.media.audiofx.Equalizer
@@ -13,13 +16,11 @@ import com.legendsayantan.adbtools.services.SoundMasterService
  * @author legendsayantan
  */
 class AudioPlayer(
-    streamType : Int,
-    sampleRateInHz : Int,
-    channelConfig : Int,
-    audioFormat : Int,
-    bufferSizeInBytes : Int,
-    mode : Int
-) : AudioTrack(streamType,sampleRateInHz,channelConfig,audioFormat, bufferSizeInBytes, mode) {
+    attributes: AudioAttributes,
+    format: AudioFormat,
+    bufferSizeInBytes: Int,
+    mode: Int
+) : AudioTrack(attributes, format, bufferSizeInBytes, mode, AudioManager.AUDIO_SESSION_ID_GENERATE) {
     var volume: Float = 1f
     private var stereoGainFactor = arrayOf(1f, 1f)
     private var bandCompensations = arrayOf(0, 0, 0)

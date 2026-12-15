@@ -91,7 +91,7 @@ class VolumeBarAdapter(
                 holder.outputGroup.removeAllViews()
                 holder.outputGroup.addView(RadioButton(context).apply {
                     //detach
-                    text = context.getString(R.string.none)
+                    text = context.getString(R.string.remove_from_soundmaster)
                     setOnClickListener { onItemDetached(position) }
                 })
                 if (SoundMasterService.running) {

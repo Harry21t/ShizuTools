@@ -148,6 +148,25 @@
                             android:layout_height="wrap_content"/>
                     </LinearLayout>
 
+                    <LinearLayout
+                        android:orientation="horizontal"
+                        android:layout_marginVertical="5dp"
+                        android:gravity="center"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content">
+                        <TextView
+                            android:text="Speaker routing fix (1 on, 0 off)"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"/>
+                        <EditText
+                            android:gravity="end"
+                            android:id="@+id/soundmaster_speaker_separate_output"
+                            android:layout_width="0dp"
+                            android:layout_weight="1"
+                            android:inputType="number"
+                            android:layout_height="wrap_content"/>
+                    </LinearLayout>
+
                     <TextView
                         android:text="android.media.AudioFormat docs should be followed."
                         android:layout_width="match_parent"

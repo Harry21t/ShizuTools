@@ -42,6 +42,10 @@ class DebugSettingsActivity : AppCompatActivity() {
         bind("soundmaster_channel", findViewById<EditText>(R.id.soundmaster_channel))
         bind("soundmaster_encoding", findViewById<EditText>(R.id.soundmaster_encoding))
         bind(
+            "soundmaster_speaker_separate_output",
+            findViewById<EditText>(R.id.soundmaster_speaker_separate_output)
+        )
+        bind(
             "soundmaster_buffer_size",
             findViewById(R.id.soundmaster_buffer_size),
             appParameters.getSoundMasterBufferSize()

@@ -56,6 +56,7 @@
     <string name="soundmaster_initial_noti">Make sure to disable %1$s before you power off the device.</string>
     <string name="url_uad_lists">https://cdn.jsdelivr.net/gh/Universal-Debloater-Alliance/universal-android-debloater-next-generation@main/resources/assets/uad_lists.json</string>
     <string name="none">None</string>
+    <string name="remove_from_soundmaster">Remove from SoundMaster</string>
     <string name="permission_error">Permission error! Open the shizuku app to learn more.</string>
     <string name="shizuku_error">Shizuku Error!</string>
     <string name="universalpip">UniversalPip beta</string>

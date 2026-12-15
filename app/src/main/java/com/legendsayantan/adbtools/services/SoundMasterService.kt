@@ -2,6 +2,7 @@ package com.legendsayantan.adbtools.services
 
 import android.Manifest
 import android.app.Activity
+import android.app.PendingIntent
 import android.app.Service
 import android.content.Context
 import android.content.Intent
@@ -25,6 +26,7 @@ import com.legendsayantan.adbtools.SoundMasterActivity
 import com.legendsayantan.adbtools.data.AudioOutputBase
 import com.legendsayantan.adbtools.data.AudioOutputKey
 import com.legendsayantan.adbtools.lib.Logger.Companion.log
+import com.legendsayantan.adbtools.lib.MutedAppsStore
 import com.legendsayantan.adbtools.lib.PlayBackThread
 import com.legendsayantan.adbtools.lib.ShizukuRunner
 import com.legendsayantan.adbtools.lib.Utils.Companion.toFixed
@@ -61,6 +63,13 @@ class SoundMasterService : Service() {
             return
         }
 
+        // "Stop" button in the notification: stops SoundMaster and unmutes the apps it controls
+        val stopIntent = PendingIntent.getService(
+            this,
+            0,
+            Intent(this, SoundMasterService::class.java).setAction(ACTION_STOP),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+        )
         val builder = NotificationCompat.Builder(this, "notifications")
             .setContentText(
                 getString(
@@ -71,6 +80,7 @@ class SoundMasterService : Service() {
             .setSmallIcon(R.drawable.ic_launcher_foreground)
             .setPriority(NotificationCompat.PRIORITY_LOW)
             .setOnlyAlertOnce(true)
+            .addAction(R.drawable.baseline_stop_24, "Stop", stopIntent)
         startForeground(
             NOTI_ID,
             builder.build(),
@@ -172,6 +182,18 @@ class SoundMasterService : Service() {
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        if (intent?.action == ACTION_STOP) {
+            // onDestroy() unmutes every controlled app
+            stopSelf()
+            return START_NOT_STICKY
+        }
+        if (intent == null) {
+            // Restarted by Android without SoundMaster's settings: nothing can be re-played,
+            // so unmute everything and stop instead of leaving apps silent.
+            MutedAppsStore.restoreAll(applicationContext)
+            stopSelf()
+            return START_NOT_STICKY
+        }
         if (intent != null) {
             val pkgs = intent.getStringArrayExtra("packages")?.toMutableList() ?: mutableListOf()
             val devices = intent.getIntArrayExtra("devices")?.toMutableList() ?: mutableListOf()
@@ -193,7 +215,9 @@ class SoundMasterService : Service() {
                 }
             }
         }
-        return START_STICKY
+        // Don't let Android restart SoundMaster on its own: it would come back without the
+        // screen-capture permission it needs and leave the controlled apps silent.
+        return START_NOT_STICKY
     }
 
     private fun initVolumeBtnControl() {
@@ -252,6 +276,7 @@ class SoundMasterService : Service() {
         var getBandValueOf: (AudioOutputKey, Int) -> Float? = { _, _ -> null }
 
         const val NOTI_ID = 1
+        const val ACTION_STOP = "com.legendsayantan.adbtools.SOUNDMASTER_STOP"
         const val updateInterval = 30000L
 
         lateinit var uiIntent: Intent

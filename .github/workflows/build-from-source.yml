@@ -33,7 +33,15 @@ jobs:
       - name: Build debug APK
         run: |
           chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon
+          set -o pipefail
+          ./gradlew assembleDebug --no-daemon 2>&1 | tee build.log
+
+      # If the build fails, show the compiler errors at the top of the run page
+      - name: Show build errors
+        if: failure()
+        run: |
+          errors=$(grep -E "^e: |error:|What went wrong" -A4 build.log | head -60 | sed ':a;N;$!ba;s/%/%25/g;s/\r/%0D/g;s/\n/%0A/g')
+          echo "::error title=Build failed::${errors:-See the log of the Build debug APK step}"
 
       - name: Print SHA-256 of the APK
         run: sha256sum app/build/outputs/apk/debug/*.apk

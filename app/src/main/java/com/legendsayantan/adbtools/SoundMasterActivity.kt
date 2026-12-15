@@ -24,6 +24,7 @@ import com.legendsayantan.adbtools.data.AudioOutputBase
 import com.legendsayantan.adbtools.dialog.AppSelectionDialog
 import com.legendsayantan.adbtools.dialog.OutputSelectionDialog
 import com.legendsayantan.adbtools.lib.Logger.Companion.log
+import com.legendsayantan.adbtools.lib.MutedAppsStore
 import com.legendsayantan.adbtools.lib.ShizukuRunner
 import com.legendsayantan.adbtools.lib.Utils.Companion.initialiseStatusBar
 import com.legendsayantan.adbtools.services.SoundMasterService
@@ -167,6 +168,8 @@ class SoundMasterActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         showing = true
+        // unmute apps that an earlier SoundMaster session left muted
+        if (!SoundMasterService.running) MutedAppsStore.restoreAll(this)
         setContentView(R.layout.activity_sound_master)
         initialiseStatusBar()
         prepareGetAudioDevices()

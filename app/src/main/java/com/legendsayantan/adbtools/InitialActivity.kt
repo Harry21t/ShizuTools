@@ -6,7 +6,6 @@ import android.net.Uri
 import android.os.Bundle
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
-import com.legendsayantan.adbtools.lib.GradleUpdate
 import com.legendsayantan.adbtools.lib.Logger.Companion.log
 import com.legendsayantan.adbtools.lib.Utils.Companion.initialiseNotiChannel
 import com.legendsayantan.adbtools.lib.Utils.Companion.initialiseStatusBar
@@ -42,12 +41,8 @@ class InitialActivity : AppCompatActivity() {
             val shizukuUrl = "https://shizuku.rikka.app/"
             startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(shizukuUrl)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         }
-
-        GradleUpdate(
-            applicationContext,
-            "https://cdn.jsdelivr.net/gh/legendsayantan/ShizuTools@master/app/build.gradle",
-            86400000
-        ).checkAndNotify("https://github.com/legendsayantan/ShizuTools/releases/latest",R.drawable.baseline_file_download_24)
+        // The update check was removed: it pointed to the original author's prebuilt APK,
+        // and this build has no internet permission.
     }
 
     override fun onResume() {
